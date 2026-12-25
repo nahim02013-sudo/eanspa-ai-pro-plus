@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EANSPA PRO PLUS</title>
+  <style>
+    :root {
+      --bg: #05070b;
+      --panel: #0d1118;
+      --panel-2: #131924;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.28);
+      --emerald: #22c55e;
+      --cyan: #22d3ee;
+      --indigo: #818cf8;
+      --alert: #fb7185;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: rgba(212, 175, 55, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #121826 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    /* Boot screen */
+    #boot {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(129, 140, 248, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .medallion {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 0 36px rgba(212, 175, 55, 0.25);
+    }
+    .medallion::before {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2px dashed rgba(34, 211, 238, 0.55);
+      animation: spin 9s linear infinite;
+    }
+    .medallion span {
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.6);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .bar-wrap {
+      width: min(360px, 88vw);
+      height: 10px;
+      background: #111827;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a, var(--emerald));
+      transition: width 0.12s linear;
+    }
+    .boot-actions { display: flex; gap: 10px; }
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    button { cursor: pointer; }
+    button.primary {
+      background: linear-gradient(135deg, #b68d22, var(--gold));
+      color: #090b0f;
+      font-weight: 700;
+      border: none;
+    }
+    /* App shell */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(8, 11, 18, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand strong { color: var(--gold); letter-spacing: 0.06em; }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      color: var(--cyan);
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
+    nav button.active {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+    }
+    main { padding: 16px; max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card h3 { margin: 0 0 10px; color: var(--gold); font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden-mod { display: none !important; }
+    .section { display: none; }
+    .section.active { display: grid; gap: 16px; }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      max-height: 460px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .game-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .log-box {
+      background: #06080d;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 220px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    canvas {
+      width: 100%;
+      max-width: 520px;
+      background: #05070c;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: block;
+    }
+    .badge-ok { color: var(--emerald); }
+    .badge-warn { color: var(--alert); }
+    .divider { border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 14px 0; }
+  </style>
+</head>
+<body>
+  <div id="boot" role="dialog" aria-label="Boot sequence">
+    <div class="medallion"><span>E</span></div>
+    <div style="text-align:center">
+      <div style="font-size:20px;font-weight:800;color:var(--gold)">EANSPA PRO PLUS</div>
+      <div class="muted">made by Md Estiaq Abu Nahim • v3.2.0-hud</div>
+    </div>
+    <div class="bar-wrap"><div class="bar" id="bootBar"></div></div>
+    <div id="bootStatus" class="muted">Initializing core... 0%</div>
+    <div class="boot-actions">
+      <button id="sfxBtn" type="button">SFX: OFF</button>
+      <button id="skipBootBtn" class="primary" type="button">SKIP</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <strong>EANSPA PRO PLUS</strong>
+      <span class="pill" id="clockPill">--:--:--</span>
+      <span class="pill">Saidpur HUD</span>
+    </div>
+    <div class="row">
+      <button id="voiceBtn" type="button">🎤 Voice</button>
+      <button id="replayBootBtn" type="button">↻ Boot</button>
+    </div>
+  </header>
+
+  <nav id="topNav">
+    <button class="active" data-tab="hud" type="button">HUD</button>
+    <button data-tab="games" data-tab-module="games" type="button">100 Games</button>
+    <button data-tab="booster" data-tab-module="booster" type="button">Game Booster</button>
+    <button data-tab="guard" data-tab-module="guard" type="button">Door Guard</button>
+    <button data-tab="calc" data-tab-module="calc" type="button">Calculator</button>
+    <button data-tab="settings" type="button">Settings</button>
+  </nav>
+
+  <main>
+    <!-- HUD -->
+    <section id="tab-hud" class="section active">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Command & Conversation</h3>
+          <div class="row" style="margin-bottom:10px">
+            <input id="cmdInput" placeholder="Ask HUD or say: open games, boost, lock vault..." style="flex:1" />
+            <button id="sendCmdBtn" class="primary" type="button">Send</button>
+          </div>
+          <div id="replyBox" class="log-box">EANSPA HUD online. Ready for voice or text commands.</div>
+        </div>
+        <div class="card">
+          <h3>Telemetry & Status</h3>
+          <p class="muted">Package: <code>com.eanspa.proplus</code> • Build <code>320</code></p>
+          <p>Vault State: <strong id="vaultStateText" class="badge-ok">UNLOCKED</strong></p>
+          <p>Buffered Logs: <strong id="logCountText">0</strong></p>
+          <div class="row">
+            <button id="quickBoostBtn" type="button">Boost Profile</button>
+            <button id="quickGmailBtn" type="button">Export Gmail Log</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 100 GAMES -->
+    <section id="tab-games" class="section" data-module="games">
+      <div class="card">
+        <h3>100 Offline Games Hub (#001–#100)</h3>
+        <div class="row" style="margin-bottom:12px">
+          <input id="gameSearch" placeholder="Search game name or #id..." style="flex:1;min-width:180px" />
+          <select id="gameCat">
+            <option value="all">All</option>
+            <option value="Reflex">Reflex</option>
+            <option value="Puzzle">Puzzle</option>
+            <option value="Board">Board</option>
+            <option value="Arcade">Arcade</option>
+            <option value="Sports">Sports</option>
+            <option value="Strategy">Strategy</option>
+            <option value="Sim">Sim</option>
+          </select>
+        </div>
+        <div id="gamesGrid" class="games-grid"></div>
+      </div>
+
+      <div class="card" id="gameStageCard" style="display:none">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h3 id="stageTitle" style="margin:0">Game Stage</h3>
+          <div class="row">
+            <button id="downloadGameBtn" type="button">⬇ Download .html</button>
+            <button id="closeStageBtn" type="button">✕ Close</button>
+          </div>
+        </div>
+        <div id="stageBody"></div>
+      </div>
+    </section>
+    <!-- GAME BOOSTER -->
+    <section id="tab-booster" class="section" data-module="booster">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Gaming Performance Booster (UI Simulation)</h3>
+          <p class="muted">Browser/WebView simulation only; does not modify Android kernel or system RAM.</p>
+          <div class="row" style="margin-bottom:12px">
+            <button data-mode="Power saving" type="button">Power saving</button>
+            <button data-mode="Balanced" type="button">Balanced</button>
+            <button data-mode="Pro Gamer" class="primary" type="button">Pro Gamer</button>
+          </div>
+          <p>Active Mode: <strong id="boostModeText" class="badge-ok">Balanced</strong></p>
+          <label class="muted">Refresh Rate
+            <select id="refreshSelect"><option>Standard (60Hz)</option><option selected>High (120Hz UI)</option></select>
+          </label>
+          <div style="margin-top:10px">
+            <label class="muted">Swipe Sensitivity: <span id="sensVal">0</span>
+              <input id="sensRange" type="range" min="-2" max="2" step="1" value="0" style="width:100%" />
+            </label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Triangle Radar</h3>
+          <canvas id="radarCanvas" width="360" height="240"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOOR GUARD -->
+    <section id="tab-guard" class="section" data-module="guard">
+      <div class="card">
+        <h3>Door Guard AI</h3>
+        <p class="muted">Optional camera preview + simulated motion event logging.</p>
+        <div class="row" style="margin-bottom:10px">
+          <button id="camBtn" type="button">Start Camera</button>
+          <button id="simAlertBtn" type="button">Simulate Motion Alert</button>
+        </div>
+        <video id="guardVideo" autoplay playsinline muted style="width:100%;max-width:420px;border-radius:12px;background:#000"></video>
+      </div>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section id="tab-calc" class="section" data-module="calc">
+      <div class="card" style="max-width:420px">
+        <h3>ENSPA Scientific Calculator</h3>
+        <div class="row">
+          <input id="calcExpr" placeholder="e.g. (25*4) + Math.sin(0.5)" style="flex:1" />
+          <button id="calcRunBtn" class="primary" type="button">=</button>
+        </div>
+        <p id="calcOut" class="muted" style="margin-top:10px">Result: —</p>
+      </div>
+    </section>
+
+    <!-- SETTINGS: About -> Privacy Vault -> Gmail Logging -->
+    <section id="tab-settings" class="section">
+      <!-- 1. About & APK Version -->
+      <div class="card">
+        <h3>About & APK Version</h3>
+        <p><strong>App:</strong> EANSPA PRO PLUS</p>
+        <p><strong>Package ID:</strong> <code>com.eanspa.proplus</code></p>
+        <p><strong>Version:</strong> <code>v3.2.0-hud</code> (Build <code>320</code>)</p>
+        <p class="muted">Creator: Md Estiaq Abu Nahim • Target: Capacitor Android WebView</p>
+      </div>
+
+      <!-- 2. Privacy Vault (Directly below About) -->
+      <div class="card">
+        <h3>Privacy Vault</h3>
+        <p class="muted">Hide or unhide modules inside EANSPA using a 4-digit PIN. Browsers/WebView cannot permanently hide system-level Android apps.</p>
+        <div class="row" style="margin-bottom:10px">
+          <input id="pinInput" type="password" maxlength="4" placeholder="4-digit PIN (default 1234)" style="max-width:220px" />
+          <button id="toggleVaultBtn" class="primary" type="button">Lock / Unlock Vault</button>
+        </div>
+        <div class="row" id="hideChecks">
+          <label><input type="checkbox" data-hide="games" /> Hide 100 Games</label>
+          <label><input type="checkbox" data-hide="booster" /> Hide Game Booster</label>
+          <label><input type="checkbox" data-hide="guard" /> Hide Door Guard</label>
+          <label><input type="checkbox" data-hide="calc" /> Hide Calculator</label>
+        </div>
+      </div>
+
+      <!-- 3. Gmail Logging System -->
+      <div class="card">
+        <h3>Gmail Logging System</h3>
+        <p class="muted">Exports buffered telemetry, alerts, and lock events to a pre-filled Gmail compose / mailto draft (no passwords stored).</p>
+        <div class="row" style="margin-bottom:10px">
+          <input id="gmailRecipient" type="email" placeholder="Target Gmail (e.g. you@gmail.com)" style="flex:1;min-width:220px" />
+          <button id="exportGmailBtn" class="primary" type="button">Open Gmail Draft</button>
+          <button id="clearLogsBtn" type="button">Clear Logs</button>
+        </div>
+        <div id="logBox" class="log-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GAME_NAMES = [
+      "Reflex Tap","Number Rush","Memory Match","Tic-Tac-Toe","Reaction Timer","Color Stroop","Math Sprint","Sequence Simon","Grid Mines","Tap Target",
+      "Coin Catcher","Dodge Blocks","Brick Breaker","Pong Duel","Snake Classic","Maze Runner","Slide Puzzle","2048 Merge","Whack-a-Mole","Rhythm Beats",
+      "Typing Speed","Word Scramble","Hangman","Trivia Blitz","Flag Quiz","Capital Match","Binary Decode","Morse Tap","Cipher Crack","Sudoku Mini",
+      "Kakuro Sums","Nonogram Lite","Connect Four","Checkers Bot","Chess Endgame","Reversi Flip","Mancala Stones","Nim Sticks","Dice High-Low","Poker Hands",
+      "Blackjack Lite","Roulette Odds","Slot Combo","Card War","Solitaire Draw","Uno Match","Domino Chain","Mahjong Pairs","Tangram Fit","Pipe Rotate",
+      "Laser Mirror","Circuit Connect","Bridge Build","Tower Stack","Balance Beam","Pendulum Swing","Gravity Drop","Hook Swing","Jetpack Hop","Flappy Wing",
+      "Dino Jump","Endless Runner","Lane Switcher","Drift Corner","Drag Shift","Pit Stop Tuner","Parking Precision","Penalty Kick","Free Kick Curve","Goalie Reflex",
+      "Hoop Shoot","Table Tennis","Air Hockey","Bowling Aim","Golf Putt","Archery Wind","Darts 301","Pool Bank","Boxing Jab","Fencing Parry",
+      "Space Shooter","Galaga Wave","Asteroids Drift","Tower Defense","Base Clicker","Forge Tycoon","Farm Harvest","Fishing Cast","Cooking Order","Pizza Stack",
+      "Potion Mix","Lockpick Tumbler","Safe Cracker","Stealth Sneak","Bomb Defuse","Boss Pattern","Rhythm Dash","Neon Runner","Glitch Hunter","Boss Rush"
+    ];
+    const CATS = ["Reflex","Puzzle","Board","Arcade","Sports","Strategy","Sim"];
+    const GAMES = GAME_NAMES.map((name, i) => ({
+      id: i + 1,
+      code: String(i + 1).padStart(3, "0"),
+      name,
+      category: CATS[i % CATS.length]
+    }));
+
+    const state = {
+      sfx: false,
+      logs: JSON.parse(localStorage.getItem("eanspa_logs") || "[]"),
+      pin: localStorage.getItem("eanspa_pin") || "1234",
+      locked: false,
+      hiddenModules: JSON.parse(localStorage.getItem("eanspa_hidden") || "[]"),
+      boostMode: "Balanced",
+      scores: JSON.parse(localStorage.getItem("eanspa_scores") || "{}"),
+      activeGame: null,
+      cleanup: null
+    };
+
+    function addLog(tag, msg) {
+      const entry = `[${new Date().toISOString()}] [${tag}] ${msg}`;
+      state.logs.unshift(entry);
+      state.logs = state.logs.slice(0, 120);
+      localStorage.setItem("eanspa_logs", JSON.stringify(state.logs));
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const txt = state.logs.join("\n") || "No logs yet.";
+      document.getElementById("logBox").textContent = txt;
+      document.getElementById("logCountText").textContent = String(state.logs.length);
+    }
+
+    function beep(freq = 660, ms = 70) {
+      if (!state.sfx) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.frequency.value = freq;
+        g.gain.value = 0.04;
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, ms);
+      } catch {}
+    }
+
+    // Boot
+    let bootTimer = null;
+    function runBoot() {
+      clearInterval(bootTimer);
+      const boot = document.getElementById("boot");
+      const bar = document.getElementById("bootBar");
+      const status = document.getElementById("bootStatus");
+      boot.style.display = "flex";
+      let pct = 0;
+      const lines = ["Loading HUD...", "Mounting 100-game index...", "Checking Privacy Vault...", "Ready."];
+      bootTimer = setInterval(() => {
+        pct = Math.min(100, pct + 5);
+        bar.style.width = pct + "%";
+        status.textContent = `${lines[Math.min(3, Math.floor(pct / 34))]} ${pct}%`;
+        if (pct >= 100) {
+          clearInterval(bootTimer);
+          setTimeout(() => { boot.style.display = "none"; addLog("BOOT", "EANSPA PRO PLUS ready"); }, 220);
+        }
+      }, 65);
+    }
+    document.getElementById("sfxBtn").onclick = () => {
+      state.sfx = !state.sfx;
+      document.getElementById("sfxBtn").textContent = `SFX: ${state.sfx ? "ON" : "OFF"}`;
+      beep(880, 90);
+    };
+    document.getElementById("skipBootBtn").onclick = () => {
+      clearInterval(bootTimer);
+      document.getElementById("boot").style.display = "none";
+      addLog("BOOT", "Skipped by user");
+    };
+    document.getElementById("replayBootBtn").onclick = runBoot;
+
+    // Clock
+    setInterval(() => {
+      document.getElementById("clockPill").textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    // Tabs & Privacy Vault
+    function applyPrivacy() {
+      const lockedText = document.getElementById("vaultStateText");
+      lockedText.textContent = state.locked ? "LOCKED" : "UNLOCKED";
+      lockedText.className = state.locked ? "badge-warn" : "badge-ok";
+      document.querySelectorAll("[data-tab-module]").forEach(btn => {
+        const mod = btn.dataset.tabModule;
+        const hide = state.locked && state.hiddenModules.includes(mod);
+        btn.classList.toggle("hidden-mod", hide);
+      });
+      document.querySelectorAll("[data-module]").forEach(sec => {
+        const mod = sec.dataset.module;
+        const hide = state.locked && state.hiddenModules.includes(mod);
+        sec.classList.toggle("hidden-mod", hide);
+      });
+    }
+
+    document.querySelectorAll("#topNav button").forEach(btn => {
+      btn.onclick = () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll("#topNav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        document.getElementById("tab-" + tab).classList.add("active");
+        beep(520, 45);
+      };
+    });
+
+    document.querySelectorAll("#hideChecks input").forEach(cb => {
+      cb.checked = state.hiddenModules.includes(cb.dataset.hide);
+      cb.onchange = () => {
+        const mod = cb.dataset.hide;
+        if (cb.checked && !state.hiddenModules.includes(mod)) state.hiddenModules.push(mod);
+        if (!cb.checked) state.hiddenModules = state.hiddenModules.filter(m => m !== mod);
+        localStorage.setItem("eanspa_hidden", JSON.stringify(state.hiddenModules));
+        applyPrivacy();
+      };
+    });
+
+    document.getElementById("toggleVaultBtn").onclick = () => {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin !== state.pin) {
+        addLog("VAULT", "Invalid PIN attempt");
+        alert("Invalid 4-digit PIN (default: 1234).");
+        return;
+      }
+      state.locked = !state.locked;
+      addLog("VAULT", state.locked ? "Vault locked" : "Vault unlocked");
+      applyPrivacy();
+    };
+
+    // Commands & Voice
+    function handleCommand(q) {
+      const text = q.trim();
+      if (!text) return;
+      const lower = text.toLowerCase();
+      let reply = `Command received: "${text}".`;
+      if (lower.includes("game")) {
+        document.querySelector('[data-tab="games"]').click();
+        reply = "Opened 100 Offline Games Hub.";
+      } else if (lower.includes("boost")) {
+        document.querySelector('[data-tab="booster"]').click();
+        reply = "Opened Gaming Performance Booster.";
+      } else if (lower.includes("settings") || lower.includes("vault")) {
+        document.querySelector('[data-tab="settings"]').click();
+        reply = "Opened Settings (About, Privacy Vault, Gmail Logging).";
+      }
+      document.getElementById("replyBox").textContent = reply;
+      addLog("CMD", text);
+      if ("speechSynthesis" in window) {
+        try { speechSynthesis.speak(new SpeechSynthesisUtterance(reply)); } catch {}
+      }
+    }
+    document.getElementById("sendCmdBtn").onclick = () => handleCommand(document.getElementById("cmdInput").value);
+    document.getElementById("voiceBtn").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("SpeechRecognition not supported in this browser.");
+      const rec = new SR();
+      rec.onresult = e => {
+        const t = e.results[0][0].transcript;
+        document.getElementById("cmdInput").value = t;
+        handleCommand(t);
+      };
+      rec.start();
+    };
+
+    // 100 Games Hub
+    function renderGames() {
+      const q = document.getElementById("gameSearch").value.toLowerCase();
+      const cat = document.getElementById("gameCat").value;
+      const grid = document.getElementById("gamesGrid");
+      grid.innerHTML = "";
+      GAMES.filter(g => (cat === "all" || g.category === cat) &&
+        (g.name.toLowerCase().includes(q) || g.code.includes(q))).forEach(g => {
+        const best = state.scores[g.id] || 0;
+        const el = document.createElement("div");
+        el.className = "game-card";
+        el.innerHTML = `<strong>#${g.code} ${g.name}</strong><span class="muted">${g.category} • Best: ${best}</span><button type="button">PLAY</button>`;
+        el.querySelector("button").onclick = () => openGame(g);
+        grid.appendChild(el);
+      });
+    }
+    document.getElementById("gameSearch").oninput = renderGames;
+    document.getElementById("gameCat").onchange = renderGames;
+
+    function openGame(g) {
+      if (state.cleanup) { state.cleanup(); state.cleanup = null; }
+      state.activeGame = g;
+      const card = document.getElementById("gameStageCard");
+      const body = document.getElementById("stageBody");
+      card.style.display = "block";
+      document.getElementById("stageTitle").textContent = `#${g.code} ${g.name} (${g.category})`;
+      let score = 0;
+      body.innerHTML = `<p class="muted">Tap the target or press Space to score. Score: <strong id="gScore">0</strong></p><canvas id="gCanvas" width="480" height="240"></canvas>`;
+      const canvas = document.getElementById("gCanvas");
+      const ctx = canvas.getContext("2d");
+      let target = { x: 120, y: 120, r: 24 };
+      let raf = 0;
+      function draw() {
+        ctx.fillStyle = "#05070c";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#d4af37";
+        ctx.fill();
+        raf = requestAnimationFrame(draw);
+      }
+      draw();
+      function hit() {
+        score += 10;
+        document.getElementById("gScore").textContent = String(score);
+        state.scores[g.id] = Math.max(state.scores[g.id] || 0, score);
+        localStorage.setItem("eanspa_scores", JSON.stringify(state.scores));
+        target.x = 30 + Math.random() * (canvas.width - 60);
+        target.y = 30 + Math.random() * (canvas.height - 60);
+        beep(740, 40);
+      }
+      canvas.addEventListener("pointerdown", hit);
+      function onKey(e) { if (e.code === "Space") { e.preventDefault(); hit(); } }
+      window.addEventListener("keydown", onKey);
+      state.cleanup = () => {
+        cancelAnimationFrame(raf);
+        canvas.removeEventListener("pointerdown", hit);
+        window.removeEventListener("keydown", onKey);
+      };
+      addLog("GAME", `Started #${g.code} ${g.name}`);
+    }
+
+    document.getElementById("closeStageBtn").onclick = () => {
+      if (state.cleanup) { state.cleanup(); state.cleanup = null; }
+      document.getElementById("gameStageCard").style.display = "none";
+    };
+
+    document.getElementById("downloadGameBtn").onclick = () => {
+      const g = state.activeGame;
+      if (!g) return;
+      const html = `<!doctype html><meta charset=utf-8><title>${g.name}</title><body style="background:#05070b;color:#f3f4f6;font-family:sans-serif;text-align:center;padding:30px"><h2>#${g.code} ${g.name}</h2><p>Offline EANSPA mini-game export.</p><button onclick="c.textContent=+c.textContent+10" style="padding:14px 24px;font-size:18px">TAP (+10)</button><p>Score: <span id=c>0</span></p></body>`;
+      const blob = new Blob([html], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `eanspa_${g.code}_${g.name.toLowerCase().replace(/\W+/g, "_")}.html`;
+      a.click();
+      addLog("EXPORT", `Downloaded ${a.download}`);
+    };
+
+    // Booster & Radar
+    function drawRadar() {
+      const c = document.getElementById("radarCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      const cx = c.width / 2, cy = c.height / 2, r = 82;
+      const vals = state.boostMode === "Pro Gamer" ? [0.95, 0.85, 0.92] :
+        state.boostMode === "Power saving" ? [0.55, 0.6, 0.95] : [0.78, 0.78, 0.82];
+      ctx.strokeStyle = "rgba(212,175,55,0.45)";
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI / 2 + i * (Math.PI * 2 / 3);
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = "rgba(34,197,94,0.32)";
+      ctx.strokeStyle = "#22c55e";
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const a = -Math.PI / 2 + i * (Math.PI * 2 / 3);
+        const x = cx + Math.cos(a) * r * v, y = cy + Math.sin(a) * r * v;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    document.querySelectorAll("[data-mode]").forEach(b => {
+      b.onclick = () => {
+        state.boostMode = b.dataset.mode;
+        document.getElementById("boostModeText").textContent = state.boostMode;
+        addLog("BOOST", `Mode set to ${state.boostMode}`);
+        drawRadar();
+      };
+    });
+    document.getElementById("quickBoostBtn").onclick = () => {
+      document.querySelector('[data-tab="booster"]').click();
+      state.boostMode = "Pro Gamer";
+      document.getElementById("boostModeText").textContent = "Pro Gamer";
+      drawRadar();
+    };
+    document.getElementById("sensRange").oninput = e => {
+      document.getElementById("sensVal").textContent = e.target.value;
+    };
+
+    // Door Guard
+    document.getElementById("camBtn").onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        document.getElementById("guardVideo").srcObject = stream;
+        addLog("GUARD", "Camera started");
+      } catch (err) {
+        addLog("GUARD", "Camera unavailable: " + err.message);
+      }
+    };
+    document.getElementById("simAlertBtn").onclick = () => addLog("GUARD", "Motion detected at front door");
+
+    // Calc
+    document.getElementById("calcRunBtn").onclick = () => {
+      try {
+        const expr = document.getElementById("calcExpr").value;
+        const val = Function(`"use strict"; return (${expr});`)();
+        document.getElementById("calcOut").textContent = `Result: ${val}`;
+      } catch {
+        document.getElementById("calcOut").textContent = "Result: Invalid expression";
+      }
+    };
+
+    // Gmail Logging
+    function exportGmail() {
+      const to = encodeURIComponent(document.getElementById("gmailRecipient").value.trim());
+      const subject = encodeURIComponent("EANSPA PRO PLUS Logs (v3.2.0-hud)");
+      const body = encodeURIComponent(state.logs.slice(0, 40).join("\n") || "Empty log buffer.");
+      window.open(`mailto:${to}?subject=${subject}&body=${body}`, "_blank");
+      addLog("GMAIL", "Opened draft export");
+    }
+    document.getElementById("exportGmailBtn").onclick = exportGmail;
+    document.getElementById("quickGmailBtn").onclick = exportGmail;
+    document.getElementById("clearLogsBtn").onclick = () => {
+      state.logs = [];
+      localStorage.setItem("eanspa_logs", "[]");
+      renderLogs();
+    };
+
+    // Init
+    renderGames();
+    renderLogs();
+    applyPrivacy();
+    drawRadar();
+    runBoot();
+  </script>
+</body>
+</html>
