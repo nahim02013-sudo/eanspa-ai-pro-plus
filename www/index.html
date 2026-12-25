@@ -723,3 +723,46 @@
   </script>
 </body>
 </html>
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: rgba(8, 11, 18, 0.96);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  padding: 6px 4px;
+}
+.bottom-bar button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+}
+.bottom-bar button.active {
+  color: var(--gold);
+}
+main { padding-bottom: 84px; }
+<nav class="bottom-bar" id="bottomNav">
+  <button class="active" data-tab="hud" type="button"><span>🏠</span>HUD</button>
+  <button data-tab="games" data-tab-module="games" type="button"><span>🎮</span>Games</button>
+  <button data-tab="booster" data-tab-module="booster" type="button"><span>⚡</span>Boost</button>
+  <button data-tab="guard" data-tab-module="guard" type="button"><span>🔐</span>Vault</button>
+  <button data-tab="settings" type="button"><span>⚙️</span>Settings</button>
+</nav>
+<div id="loginGate" style="position:fixed;inset:0;z-index:95;background:#05070b;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div class="card" style="width:100%;max-width:360px;text-align:center;">
+    <h3>EANSPA Login</h3>
+    <p class="muted">Enter your Gmail to unlock EANSPA PRO PLUS</p>
+    <input id="loginEmail" type="email" placeholder="example@gmail.com" style="width:100%;margin-bottom:10px;" />
+    <input id="loginPin" type="password" maxlength="4" placeholder="4-digit PIN (default 1234)" style="width:100%;margin-bottom:12px;" />
+    <button id="loginSubmitBtn" class="primary" style="width:100%;" type="button">Login to HUD</button>
+  </div>
+</div>
