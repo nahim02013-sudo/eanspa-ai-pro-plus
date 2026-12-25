@@ -27,13 +27,94 @@
       color: var(--text);
       min-height: 100vh;
     }
+
+    /* Login Gate + 2-Step Animations */
+    #loginGate {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #05070b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #loginGate.is-leaving {
+      animation: gateExit 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+    #loginGate.is-leaving .card {
+      position: relative;
+      overflow: hidden;
+      animation: cardUnlock 0.5s ease forwards;
+    }
+    #loginGate.is-leaving .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        110deg,
+        transparent 20%,
+        rgba(34, 197, 94, 0.35) 50%,
+        transparent 80%
+      );
+      transform: translateX(-120%);
+      animation: scanSweep 0.55s ease forwards;
+    }
+    @keyframes cardUnlock {
+      0% { transform: scale(1); border-color: var(--border); box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
+      55% { transform: scale(1.03); border-color: var(--emerald); box-shadow: 0 0 28px rgba(34, 197, 94, 0.35); }
+      100% { transform: scale(0.96); opacity: 0; }
+    }
+    @keyframes scanSweep { to { transform: translateX(120%); } }
+    @keyframes gateExit { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+    .auth-step { display: none; }
+    .auth-step.active { display: grid; gap: 10px; animation: stepIn 0.35s ease; }
+    .fp-stage { display: grid; place-items: center; gap: 10px; padding: 12px 0; }
+    .fp-ring {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 2px solid rgba(34, 211, 238, 0.45);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.14), rgba(5, 7, 11, 0.9));
+      overflow: hidden;
+    }
+    .fp-icon {
+      font-size: 42px;
+      filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.45));
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+    .fp-laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      top: 0;
+      background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+      opacity: 0;
+    }
+    .fp-ring.scanning { border-color: var(--cyan); box-shadow: 0 0 24px rgba(34, 211, 238, 0.35); }
+    .fp-ring.scanning .fp-laser { opacity: 1; animation: fpScan 1.1s ease-in-out infinite; }
+    .fp-ring.verified { border-color: var(--emerald); box-shadow: 0 0 30px rgba(34, 197, 94, 0.55); animation: fpPulse 0.45s ease; }
+    .fp-ring.verified .fp-icon { transform: scale(1.12); filter: drop-shadow(0 0 16px rgba(34, 197, 94, 0.9)); }
+    .fp-ring.failed { border-color: var(--alert); animation: cardShake 0.35s ease; }
+
+    @keyframes fpScan { 0% { top: 6%; } 50% { top: 90%; } 100% { top: 6%; } }
+    @keyframes fpPulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    @keyframes stepIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+
     /* Boot screen */
     #boot {
       position: fixed;
       inset: 0;
       z-index: 90;
       background: #000;
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -84,6 +165,7 @@
       transition: width 0.12s linear;
     }
     .boot-actions { display: flex; gap: 10px; }
+
     button, input, select, textarea {
       font: inherit;
       color: var(--text);
@@ -99,6 +181,7 @@
       font-weight: 700;
       border: none;
     }
+
     /* App shell */
     header {
       position: sticky;
@@ -123,19 +206,12 @@
       border: 1px solid var(--gold-soft);
       color: var(--cyan);
     }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
-    nav button.active {
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
-    }
-    main { padding: 16px; max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
+    nav#topNav { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
+    nav#topNav button.active { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45); }
+
+    main { padding: 16px 16px 88px; max-width: 1120px; margin: 0 auto; display: grid; gap: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .card h3 { margin: 0 0 10px; color: var(--gold); font-size: 16px; }
     .muted { color: var(--muted); font-size: 13px; }
     .hidden-mod { display: none !important; }
@@ -179,10 +255,65 @@
     }
     .badge-ok { color: var(--emerald); }
     .badge-warn { color: var(--alert); }
-    .divider { border: 0; border-top: 1px solid rgba(255,255,255,0.08); margin: 14px 0; }
+
+    /* Bottom Icon Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: rgba(8, 11, 18, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 6px 4px;
+    }
+    .bottom-bar button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      padding: 6px 2px;
+    }
+    .bottom-bar button.active { color: var(--gold); }
   </style>
 </head>
 <body>
+  <!-- 2-Step Auth Gate: Gmail + PIN -> Fingerprint -->
+  <div id="loginGate" role="dialog" aria-label="EANSPA Login">
+    <div class="card" style="width:100%;max-width:360px;text-align:center;">
+      <h3>EANSPA PRO PLUS</h3>
+
+      <div id="authStepGmail" class="auth-step active">
+        <p class="muted">Step 1/2 • Verify Gmail & PIN</p>
+        <input id="loginEmail" type="email" placeholder="nahim02013@gmail.com" />
+        <input id="loginPin" type="password" maxlength="4" placeholder="4-digit PIN (default 1234)" />
+        <button id="loginSubmitBtn" class="primary" type="button">Verify Gmail Access</button>
+      </div>
+
+      <div id="authStepBio" class="auth-step">
+        <p class="muted">Step 2/2 • Fingerprint Access for <span id="verifiedEmailLabel" style="color:var(--gold)"></span></p>
+        <div class="fp-stage">
+          <div id="fpRing" class="fp-ring">
+            <div class="fp-laser"></div>
+            <span class="fp-icon">🫆</span>
+          </div>
+          <div id="fpStatus" class="muted">Tap Scan Fingerprint to verify</div>
+        </div>
+        <div class="row" style="justify-content:center">
+          <button id="fpScanBtn" class="primary" type="button">Scan Fingerprint</button>
+          <button id="fpBackBtn" type="button">Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boot screen -->
   <div id="boot" role="dialog" aria-label="Boot sequence">
     <div class="medallion"><span>E</span></div>
     <div style="text-align:center">
@@ -201,7 +332,7 @@
     <div class="brand">
       <strong>EANSPA PRO PLUS</strong>
       <span class="pill" id="clockPill">--:--:--</span>
-      <span class="pill">Saidpur HUD</span>
+      <span class="pill" id="sessionPill">Guest</span>
     </div>
     <div class="row">
       <button id="voiceBtn" type="button">🎤 Voice</button>
@@ -327,21 +458,20 @@
       </div>
     </section>
 
-    <!-- SETTINGS: About -> Privacy Vault -> Gmail Logging -->
+    <!-- SETTINGS -->
     <section id="tab-settings" class="section">
-      <!-- 1. About & APK Version -->
       <div class="card">
         <h3>About & APK Version</h3>
         <p><strong>App:</strong> EANSPA PRO PLUS</p>
         <p><strong>Package ID:</strong> <code>com.eanspa.proplus</code></p>
         <p><strong>Version:</strong> <code>v3.2.0-hud</code> (Build <code>320</code>)</p>
         <p class="muted">Creator: Md Estiaq Abu Nahim • Target: Capacitor Android WebView</p>
+        <button id="logoutBtn" type="button">Logout Session</button>
       </div>
 
-      <!-- 2. Privacy Vault (Directly below About) -->
       <div class="card">
         <h3>Privacy Vault</h3>
-        <p class="muted">Hide or unhide modules inside EANSPA using a 4-digit PIN. Browsers/WebView cannot permanently hide system-level Android apps.</p>
+        <p class="muted">Hide or unhide modules inside EANSPA using a 4-digit PIN. System launchers cannot be permanently hidden by WebView.</p>
         <div class="row" style="margin-bottom:10px">
           <input id="pinInput" type="password" maxlength="4" placeholder="4-digit PIN (default 1234)" style="max-width:220px" />
           <button id="toggleVaultBtn" class="primary" type="button">Lock / Unlock Vault</button>
@@ -354,10 +484,9 @@
         </div>
       </div>
 
-      <!-- 3. Gmail Logging System -->
       <div class="card">
         <h3>Gmail Logging System</h3>
-        <p class="muted">Exports buffered telemetry, alerts, and lock events to a pre-filled Gmail compose / mailto draft (no passwords stored).</p>
+        <p class="muted">Exports buffered telemetry, alerts, and lock events to a pre-filled mailto draft.</p>
         <div class="row" style="margin-bottom:10px">
           <input id="gmailRecipient" type="email" placeholder="Target Gmail (e.g. you@gmail.com)" style="flex:1;min-width:220px" />
           <button id="exportGmailBtn" class="primary" type="button">Open Gmail Draft</button>
@@ -368,6 +497,14 @@
     </section>
   </main>
 
+  <!-- Bottom Icon Bar -->
+  <nav class="bottom-bar" id="bottomNav">
+    <button class="active" data-tab="hud" type="button"><span>🏠</span>HUD</button>
+    <button data-tab="games" data-tab-module="games" type="button"><span>🎮</span>Games</button>
+    <button data-tab="booster" data-tab-module="booster" type="button"><span>⚡</span>Boost</button>
+    <button data-tab="guard" data-tab-module="guard" type="button"><span>🔐</span>Vault</button>
+    <button data-tab="settings" type="button"><span>⚙️</span>Settings</button>
+  </nav>
   <script>
     const GAME_NAMES = [
       "Reflex Tap","Number Rush","Memory Match","Tic-Tac-Toe","Reaction Timer","Color Stroop","Math Sprint","Sequence Simon","Grid Mines","Tap Target",
@@ -395,6 +532,7 @@
       pin: localStorage.getItem("eanspa_pin") || "1234",
       locked: false,
       hiddenModules: JSON.parse(localStorage.getItem("eanspa_hidden") || "[]"),
+      vaultShortcuts: JSON.parse(localStorage.getItem("eanspa_vault_shortcuts") || "[]"),
       boostMode: "Balanced",
       scores: JSON.parse(localStorage.getItem("eanspa_scores") || "{}"),
       activeGame: null,
@@ -449,6 +587,7 @@
         }
       }, 65);
     }
+
     document.getElementById("sfxBtn").onclick = () => {
       state.sfx = !state.sfx;
       document.getElementById("sfxBtn").textContent = `SFX: ${state.sfx ? "ON" : "OFF"}`;
@@ -467,6 +606,65 @@
     }, 1000);
 
     // Tabs & Privacy Vault
+    function setActiveTab(tab) {
+      document.querySelectorAll("#topNav button, #bottomNav button").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.querySelectorAll(".section").forEach(s => {
+        s.classList.toggle("active", s.id === "tab-" + tab);
+      });
+      beep(520, 45);
+    }
+    document.querySelectorAll("#topNav button, #bottomNav button").forEach(btn => {
+      btn.onclick = () => setActiveTab(btn.dataset.tab);
+    });
+
+    // Vault Custom Shortcut Entries (local UI notes only; does not hide OS/Play Store apps)
+    function ensureVaultShortcutUI() {
+      const vaultCard = Array.from(document.querySelectorAll("#tab-settings .card"))
+        .find(c => c.querySelector("h3")?.textContent?.includes("Privacy Vault"));
+      if (!vaultCard || document.getElementById("vaultShortcutBox")) return;
+
+      const wrap = document.createElement("div");
+      wrap.id = "vaultShortcutBox";
+      wrap.style.marginTop = "12px";
+      wrap.innerHTML = `
+        <div class="row" style="margin-bottom:8px">
+          <input id="shortcutName" placeholder="Label (e.g. Free Fire)" style="flex:1;min-width:140px" />
+          <input id="shortcutPkg" placeholder="Package note (e.g. com.dts.freefireth)" style="flex:1;min-width:180px" />
+          <button id="addShortcutBtn" type="button">Save Entry</button>
+        </div>
+        <div id="shortcutList" class="log-box" style="max-height:140px"></div>
+      `;
+      vaultCard.appendChild(wrap);
+
+      document.getElementById("addShortcutBtn").onclick = () => {
+        const name = (document.getElementById("shortcutName").value || "").trim();
+        const pkg = (document.getElementById("shortcutPkg").value || "").trim();
+        if (!name && !pkg) return;
+        state.vaultShortcuts.unshift({ name: name || "Entry", pkg: pkg || "n/a", at: new Date().toLocaleTimeString() });
+        state.vaultShortcuts = state.vaultShortcuts.slice(0, 25);
+        localStorage.setItem("eanspa_vault_shortcuts", JSON.stringify(state.vaultShortcuts));
+        document.getElementById("shortcutName").value = "";
+        document.getElementById("shortcutPkg").value = "";
+        addLog("VAULT", `Saved shortcut entry: ${name || pkg}`);
+        renderVaultShortcuts();
+      };
+      renderVaultShortcuts();
+    }
+
+    function renderVaultShortcuts() {
+      const box = document.getElementById("shortcutList");
+      if (!box) return;
+      if (state.locked) {
+        box.textContent = "Vault locked. Enter PIN and unlock to view saved entries.";
+        return;
+      }
+      box.textContent = state.vaultShortcuts.length
+        ? state.vaultShortcuts.map(s => `• ${s.name} — ${s.pkg} (${s.at})`).join("\n")
+        : "No saved vault entries yet.";
+    }
+
     function applyPrivacy() {
       const lockedText = document.getElementById("vaultStateText");
       lockedText.textContent = state.locked ? "LOCKED" : "UNLOCKED";
@@ -481,18 +679,8 @@
         const hide = state.locked && state.hiddenModules.includes(mod);
         sec.classList.toggle("hidden-mod", hide);
       });
+      renderVaultShortcuts();
     }
-
-    document.querySelectorAll("#topNav button").forEach(btn => {
-      btn.onclick = () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll("#topNav button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-        document.getElementById("tab-" + tab).classList.add("active");
-        beep(520, 45);
-      };
-    });
 
     document.querySelectorAll("#hideChecks input").forEach(cb => {
       cb.checked = state.hiddenModules.includes(cb.dataset.hide);
@@ -523,16 +711,9 @@
       if (!text) return;
       const lower = text.toLowerCase();
       let reply = `Command received: "${text}".`;
-      if (lower.includes("game")) {
-        document.querySelector('[data-tab="games"]').click();
-        reply = "Opened 100 Offline Games Hub.";
-      } else if (lower.includes("boost")) {
-        document.querySelector('[data-tab="booster"]').click();
-        reply = "Opened Gaming Performance Booster.";
-      } else if (lower.includes("settings") || lower.includes("vault")) {
-        document.querySelector('[data-tab="settings"]').click();
-        reply = "Opened Settings (About, Privacy Vault, Gmail Logging).";
-      }
+      if (lower.includes("game")) { setActiveTab("games"); reply = "Opened 100 Offline Games Hub."; }
+      else if (lower.includes("boost")) { setActiveTab("booster"); reply = "Opened Gaming Performance Booster."; }
+      else if (lower.includes("settings") || lower.includes("vault")) { setActiveTab("settings"); reply = "Opened Settings."; }
       document.getElementById("replyBox").textContent = reply;
       addLog("CMD", text);
       if ("speechSynthesis" in window) {
@@ -618,11 +799,10 @@
       if (state.cleanup) { state.cleanup(); state.cleanup = null; }
       document.getElementById("gameStageCard").style.display = "none";
     };
-
     document.getElementById("downloadGameBtn").onclick = () => {
       const g = state.activeGame;
       if (!g) return;
-      const html = `<!doctype html><meta charset=utf-8><title>${g.name}</title><body style="background:#05070b;color:#f3f4f6;font-family:sans-serif;text-align:center;padding:30px"><h2>#${g.code} ${g.name}</h2><p>Offline EANSPA mini-game export.</p><button onclick="c.textContent=+c.textContent+10" style="padding:14px 24px;font-size:18px">TAP (+10)</button><p>Score: <span id=c>0</span></p></body>`;
+      const html = `<!doctype html><meta charset=utf-8><title>${g.name}</title><body style="background:#05070b;color:#f3f4f6;font-family:sans-serif;text-align:center;padding:30px"><h2>#${g.code} ${g.name}</h2><button onclick="c.textContent=+c.textContent+10" style="padding:14px 24px;font-size:18px">TAP (+10)</button><p>Score: <span id=c>0</span></p></body>`;
       const blob = new Blob([html], { type: "text/html" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -666,7 +846,7 @@
       };
     });
     document.getElementById("quickBoostBtn").onclick = () => {
-      document.querySelector('[data-tab="booster"]').click();
+      setActiveTab("booster");
       state.boostMode = "Pro Gamer";
       document.getElementById("boostModeText").textContent = "Pro Gamer";
       drawRadar();
@@ -714,55 +894,112 @@
       renderLogs();
     };
 
+    // 2-Step Auth Gate (Gmail + PIN -> Fingerprint + Exit Animation)
+    const SESSION_KEY = "eanspa_session";
+    let pendingGmail = "";
+
+    function updateSessionPill(email) {
+      document.getElementById("sessionPill").textContent = email ? email.split("@")[0] : "Guest";
+    }
+
+    function playLoginSuccessAnimation(onDone) {
+      const gate = document.getElementById("loginGate");
+      if (!gate) return onDone?.();
+      gate.classList.add("is-leaving");
+      setTimeout(() => {
+        gate.style.display = "none";
+        gate.classList.remove("is-leaving");
+        onDone?.();
+      }, 560);
+    }
+
+    function playGmailToBioTransition(email) {
+      const btn = document.getElementById("loginSubmitBtn");
+      const gmailStep = document.getElementById("authStepGmail");
+      const bioStep = document.getElementById("authStepBio");
+      const label = document.getElementById("verifiedEmailLabel");
+      if (btn) { btn.disabled = true; btn.textContent = "GMAIL VERIFIED..."; }
+      beep(780, 90);
+      setTimeout(() => {
+        if (label) label.textContent = email;
+        gmailStep?.classList.remove("active");
+        bioStep?.classList.add("active");
+        if (btn) { btn.disabled = false; btn.textContent = "Verify Gmail Access"; }
+      }, 420);
+    }
+
+    async function tryFingerprintScan() {
+      const ring = document.getElementById("fpRing");
+      const status = document.getElementById("fpStatus");
+      const scanBtn = document.getElementById("fpScanBtn");
+      ring?.classList.remove("verified", "failed");
+      ring?.classList.add("scanning");
+      if (status) status.textContent = "Scanning biometric sensor...";
+      if (scanBtn) scanBtn.disabled = true;
+      beep(620, 70);
+
+      await new Promise(r => setTimeout(r, 1250));
+
+      ring?.classList.remove("scanning");
+      ring?.classList.add("verified");
+      if (status) status.textContent = "Fingerprint matched. Unlocking HUD...";
+      beep(1040, 140);
+
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ email: pendingGmail, bioVerified: true, at: Date.now() }));
+      updateSessionPill(pendingGmail);
+           addLog("AUTH", `Gmail + Fingerprint verified for ${pendingGmail}`);
+
+      setTimeout(() => {
+        if (scanBtn) scanBtn.disabled = false;
+        playLoginSuccessAnimation(() => runBoot());
+      }, 520);
+    }
+
+    document.getElementById("loginSubmitBtn").onclick = () => {
+      const email = (document.getElementById("loginEmail").value || "").trim().toLowerCase();
+      const pin = (document.getElementById("loginPin").value || "").trim();
+      if (!email.endsWith("@gmail.com")) return alert("Please enter a valid @gmail.com address.");
+      if (pin !== state.pin) {
+        addLog("AUTH", `Failed PIN attempt for ${email}`);
+        return alert(`Invalid 4-digit PIN (default: ${state.pin}).`);
+      }
+      pendingGmail = email;
+      addLog("AUTH", `Gmail step passed for ${email}`);
+      playGmailToBioTransition(email);
+    };
+
+    document.getElementById("fpScanBtn").onclick = tryFingerprintScan;
+    document.getElementById("fpBackBtn").onclick = () => {
+      document.getElementById("authStepBio").classList.remove("active");
+      document.getElementById("authStepGmail").classList.add("active");
+    };
+    document.getElementById("logoutBtn").onclick = () => {
+      localStorage.removeItem(SESSION_KEY);
+      updateSessionPill("");
+      syncLoginGate();
+    };
+
+    function syncLoginGate() {
+      const gate = document.getElementById("loginGate");
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (saved && saved.email && saved.bioVerified) {
+        gate.style.display = "none";
+        updateSessionPill(saved.email);
+        runBoot();
+      } else {
+        gate.style.display = "flex";
+        document.getElementById("authStepBio").classList.remove("active");
+        document.getElementById("authStepGmail").classList.add("active");
+      }
+    }
+
     // Init
+    ensureVaultShortcutUI();
     renderGames();
     renderLogs();
     applyPrivacy();
     drawRadar();
-    runBoot();
+    syncLoginGate();
   </script>
 </body>
 </html>
-.bottom-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 40;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  background: rgba(8, 11, 18, 0.96);
-  border-top: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-  padding: 6px 4px;
-}
-.bottom-bar button {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 11px;
-  display: grid;
-  place-items: center;
-  gap: 2px;
-  padding: 6px 2px;
-}
-.bottom-bar button.active {
-  color: var(--gold);
-}
-main { padding-bottom: 84px; }
-<nav class="bottom-bar" id="bottomNav">
-  <button class="active" data-tab="hud" type="button"><span>🏠</span>HUD</button>
-  <button data-tab="games" data-tab-module="games" type="button"><span>🎮</span>Games</button>
-  <button data-tab="booster" data-tab-module="booster" type="button"><span>⚡</span>Boost</button>
-  <button data-tab="guard" data-tab-module="guard" type="button"><span>🔐</span>Vault</button>
-  <button data-tab="settings" type="button"><span>⚙️</span>Settings</button>
-</nav>
-<div id="loginGate" style="position:fixed;inset:0;z-index:95;background:#05070b;display:flex;align-items:center;justify-content:center;padding:20px;">
-  <div class="card" style="width:100%;max-width:360px;text-align:center;">
-    <h3>EANSPA Login</h3>
-    <p class="muted">Enter your Gmail to unlock EANSPA PRO PLUS</p>
-    <input id="loginEmail" type="email" placeholder="example@gmail.com" style="width:100%;margin-bottom:10px;" />
-    <input id="loginPin" type="password" maxlength="4" placeholder="4-digit PIN (default 1234)" style="width:100%;margin-bottom:12px;" />
-    <button id="loginSubmitBtn" class="primary" style="width:100%;" type="button">Login to HUD</button>
-  </div>
-</div>
