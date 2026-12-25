@@ -16,7 +16,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
       - name: Setup Java 21 & Gradle cache
         uses: actions/setup-java@v4
@@ -28,7 +27,9 @@ jobs:
       - name: Configure Gradle Maven Central mirror
         run: |
           mkdir -p "$HOME/.gradle/init.d"
-          cp .github/gradle/init.d/mirror.gradle "$HOME/.gradle/init.d/mirror.gradle"
+          if [ -f .github/gradle/init.d/mirror.gradle ]; then
+            cp .github/gradle/init.d/mirror.gradle "$HOME/.gradle/init.d/mirror.gradle"
+          fi
 
       - name: Install Capacitor & create Android project
         run: |
