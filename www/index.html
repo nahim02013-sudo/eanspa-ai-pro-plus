@@ -20,9 +20,9 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0; background: var(--bg); color: var(--text);
-      min-height: 100vh; padding: 14px 14px 86px;
+      min-height: 100vh; padding: 14px 14px 88px;
     }
-    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .wrap { max-width: 940px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
     .topbar {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px;
@@ -51,7 +51,7 @@
       background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
       padding: 12px; white-space: pre-wrap; word-break: break-word; font-size: .86rem;
     }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
     .tile {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
       padding: 10px; font-size: .84rem; display: flex; flex-direction: column; gap: 6px;
@@ -87,18 +87,23 @@
       </div>
     </div>
 
-    <!-- 1. HUD + VOICE + CALL/WHATSAPP -->
     <section class="panel active" id="tab-hud">
       <div class="card">
         <h3 style="margin:0">OpenAI Voice & Command HUD</h3>
-        <p class="muted">কথা বলো বা লেখো: ট্যাব খোলা, কল ডায়ালার (<code>tel:</code>), বা WhatsApp (<code>wa.me</code>) খুলবে।</p>
+        <p class="muted">Command bolo ba lekho: <code>open games</code>, <code>call 017...</code>, <code>whatsapp 017... hi</code>, <code>lock vault</code>, <code>boost fps</code>.</p>
         <div class="row">
-          <input id="cmdInput" placeholder="যেমন: 017XXXXXXXX-e call koro, WhatsApp-e hi bolo, open vault..." style="flex:1;min-width:220px" />
+          <input id="cmdInput" placeholder="Command likho ba mic chapo..." style="flex:1;min-width:220px" />
           <button class="primary" id="sendCmdBtn" type="button">Send</button>
           <button class="ok" id="voiceBtn" type="button">Mic</button>
           <button id="stopVoiceBtn" type="button">Stop</button>
         </div>
-        <div class="box" id="replyBox">Settings-এ OpenAI API key সেভ করে কমান্ড দাও।</div>
+        <div class="row">
+          <button type="button" data-quick="open games">Open Games</button>
+          <button type="button" data-quick="boost fps">Boost FPS</button>
+          <button type="button" data-quick="open calc">Open CalcVault</button>
+          <button type="button" data-quick="lock vault">Lock Vault</button>
+        </div>
+        <div class="box" id="replyBox">Settings-e OpenAI API key save kore command dao.</div>
       </div>
 
       <div class="card">
@@ -110,8 +115,6 @@
         <div class="log-box" id="logBox" style="max-height:220px;overflow:auto"></div>
       </div>
     </section>
-
-    <!-- 2. 100 GAMES -->
     <section class="panel" id="tab-games">
       <div class="card">
         <div class="row" style="justify-content:space-between">
@@ -122,7 +125,6 @@
       </div>
     </section>
 
-    <!-- 3. GAME BOOSTER -->
     <section class="panel" id="tab-booster">
       <div class="card">
         <h3 style="margin:0">Game Booster</h3>
@@ -138,22 +140,21 @@
       </div>
     </section>
 
-    <!-- 4. DOOR GUARD -->
     <section class="panel" id="tab-guard">
       <div class="card">
         <h3 style="margin:0">Door Guard</h3>
-        <p class="muted">অ্যাপে ঢোকার সময় লক/নোট চেক ও অ্যাক্টিভিটি পর্যবেক্ষণ।</p>
+        <p class="muted">App-e dhokar somoy lock/note check o activity monitor.</p>
         <div class="row">
           <button class="ok" id="guardToggleBtn" type="button">Toggle Guard</button>
           <span id="guardStatus" class="badge-ok">ARMED</span>
         </div>
       </div>
     </section>
-    <!-- 5. CALCVAULT + APP HIDE VAULT -->
+
     <section class="panel" id="tab-calc">
       <div class="card" id="calcCard">
         <h3 style="margin:0">CalcVault Gate</h3>
-        <p class="muted">PIN লিখে <code>=</code> চাপো (ডিফল্ট: <code>1003237146569</code>)।</p>
+        <p class="muted">PIN likhe <code>=</code> chapo (default: <code>1003237146569</code>).</p>
         <div class="calc-screen" id="calcDisplay">0</div>
         <div class="calc-grid" id="calcGrid"></div>
       </div>
@@ -163,7 +164,7 @@
           <strong>App Hide Vault (Unlocked)</strong>
           <button class="danger" id="lockVaultBtn" type="button">Lock</button>
         </div>
-        <p class="muted">WebView shortcut vault. OS/Play Store hiding requires phone Private Space / Hidden Apps.</p>
+        <p class="muted">Shortcut/UI vault only. Real OS/Play Store hiding-er jonno phone-er Private Space / Hidden Apps use koro.</p>
         <div class="row">
           <input id="appNameInput" placeholder="App name (e.g. Free Fire)" style="flex:1;min-width:140px" />
           <input id="appPkgInput" placeholder="Package (e.g. com.dts.freefireth)" style="flex:1;min-width:180px" />
@@ -173,12 +174,10 @@
         <div class="grid-3" id="vaultList"></div>
       </div>
     </section>
-
-    <!-- 6. SETTINGS + PRIVACY VAULT -->
     <section class="panel" id="tab-settings">
       <div class="card">
         <h3 style="margin:0">OpenAI API Key</h3>
-        <p class="muted">শুধু নিজের ডিভাইসে টেস্টের জন্য <code>localStorage</code>-এ সেভ হয়। Key বসানো APK শেয়ার করো না।</p>
+        <p class="muted">Nijer device-e test-er jonno <code>localStorage</code>-e save hoy. Key bosano APK share koro na.</p>
         <div class="row">
           <input id="apiKeyInput" type="password" placeholder="sk-..." style="flex:1;min-width:220px" />
           <input id="modelInput" value="gpt-4o-mini" style="max-width:160px" />
@@ -193,7 +192,7 @@
           <span id="vaultStateText" class="badge-warn">LOCKED</span>
         </div>
         <div class="row">
-          <input id="pinInput" type="password" placeholder="Enter PIN (default 1003237146569)" style="max-width:250px" />
+          <input id="pinInput" type="password" placeholder="PIN (default 1003237146569)" style="max-width:250px" />
           <button class="primary" id="vaultLockToggleBtn" type="button">Lock / Unlock</button>
           <input id="vaultPinSet" type="password" placeholder="New PIN" style="max-width:180px" />
           <button id="saveVaultPinBtn" type="button">Update PIN</button>
@@ -274,12 +273,14 @@
     document.getElementById("gameSearch").oninput = e => renderGames(e.target.value);
     renderGames();
 
-    // Booster & Guard & Gmail
-    document.getElementById("runBoostBtn").onclick = () => {
-      const prof = document.getElementById("boostProfile").value;
-      document.getElementById("boostStatus").textContent = `Profile: ${prof} • Optimized`;
-      addLog("BOOST", prof);
-    };
+    // Booster, Guard, Gmail
+    function applyBoost(profile) {
+      document.getElementById("boostProfile").value = profile;
+      document.getElementById("boostStatus").textContent = `Profile: ${profile} • Optimized`;
+      addLog("BOOST", profile);
+    }
+    document.getElementById("runBoostBtn").onclick = () => applyBoost(document.getElementById("boostProfile").value);
+
     document.getElementById("guardToggleBtn").onclick = () => {
       state.guardArmed = !state.guardArmed;
       const el = document.getElementById("guardStatus");
@@ -287,6 +288,7 @@
       el.className = state.guardArmed ? "badge-ok" : "badge-warn";
       addLog("GUARD", el.textContent);
     };
+
     document.getElementById("saveGmailBtn").onclick = () => {
       const mail = document.getElementById("gmailInput").value.trim() || "local-session";
       addLog("GMAIL", `Logged: ${mail}`);
@@ -304,7 +306,7 @@
       localStorage.setItem(KEY_STORAGE, state.openaiKey);
       localStorage.setItem(MODEL_STORAGE, state.openaiModel);
       addLog("AI", `Saved (${state.openaiModel})`);
-      document.getElementById("replyBox").textContent = "OpenAI API key সেভ হয়েছে।";
+      document.getElementById("replyBox").textContent = "OpenAI API key save hoyeche.";
     };
     document.getElementById("clearKeyBtn").onclick = () => {
       state.openaiKey = "";
@@ -333,12 +335,12 @@
 
     document.getElementById("saveVaultPinBtn").onclick = () => {
       const next = document.getElementById("vaultPinSet").value.trim();
-      if (!/^\d{4,24}$/.test(next)) return alert("অন্তত ৪ সংখ্যার PIN দাও।");
+      if (!/^\d{4,24}$/.test(next)) return alert("Ontoto 4 sonkhar PIN dao.");
       state.pin = next;
       localStorage.setItem(PIN_KEY, next);
       document.getElementById("vaultPinSet").value = "";
       addLog("VAULT", "Updated PIN");
-      alert("PIN আপডেট হয়েছে।");
+      alert("PIN update hoyeche.");
     };
 
     document.getElementById("vaultLockToggleBtn").onclick = () => {
@@ -351,7 +353,7 @@
         return;
       }
       const entered = document.getElementById("pinInput").value.trim();
-      if (entered !== state.pin) return alert("ভুল PIN।");
+      if (entered !== state.pin) return alert("Bhul PIN.");
       state.privacyUnlocked = true;
       badge.textContent = "UNLOCKED";
       badge.className = "badge-ok";
@@ -364,6 +366,19 @@
     const calcGrid = document.getElementById("calcGrid");
     const calcDisplay = document.getElementById("calcDisplay");
     function renderCalc() { calcDisplay.textContent = expr || "0"; }
+    function unlockCalcVault() {
+      expr = "";
+      renderCalc();
+      document.getElementById("calcCard").style.display = "none";
+      document.getElementById("vaultCard").style.display = "flex";
+      addLog("VAULT", "Unlocked via CalcVault");
+      renderVault();
+    }
+    function lockCalcVault() {
+      document.getElementById("vaultCard").style.display = "none";
+      document.getElementById("calcCard").style.display = "flex";
+      addLog("VAULT", "Locked");
+    }
 
     calcKeys.forEach(k => {
       const btn = document.createElement("button");
@@ -374,15 +389,7 @@
         if (k === "C") expr = "";
         else if (k === "⌫") expr = expr.slice(0, -1);
         else if (k === "=") {
-          if (expr === state.pin) {
-            expr = "";
-            renderCalc();
-            document.getElementById("calcCard").style.display = "none";
-            document.getElementById("vaultCard").style.display = "flex";
-            addLog("VAULT", "Unlocked via CalcVault");
-            renderVault();
-            return;
-          }
+          if (expr === state.pin) return unlockCalcVault();
           try {
             const clean = expr.replace(/[^0-9+\-*/().]/g, "");
             expr = clean ? String(Function(`"use strict";return (${clean})`)()) : "";
@@ -413,7 +420,7 @@
     window.launchVaultApp = async pkg => {
       const bridge = window.Capacitor?.Plugins?.VaultApps;
       if (bridge?.launchApp) { await bridge.launchApp({ packageName: pkg }); addLog("VAULT", `Launched ${pkg}`); }
-      else alert(`Native VaultApps bridge নেই: ${pkg}`);
+      else alert(`Native VaultApps bridge nei: ${pkg}`);
     };
 
     document.getElementById("addVaultAppBtn").onclick = () => {
@@ -429,7 +436,7 @@
     };
     document.getElementById("nativeAppsBtn").onclick = async () => {
       const bridge = window.Capacitor?.Plugins?.VaultApps;
-      if (!bridge?.listInstalledApps) return alert("Capacitor VaultApps plugin এখনো রেজিস্টার করা হয়নি।");
+      if (!bridge?.listInstalledApps) return alert("Capacitor VaultApps plugin register hoyni.");
       const { apps = [] } = await bridge.listInstalledApps();
       apps.slice(0, 25).forEach(a => {
         if (!state.vaultApps.some(x => x.pkg === a.packageName)) {
@@ -439,24 +446,36 @@
       saveVault();
       renderVault();
     };
-    document.getElementById("lockVaultBtn").onclick = () => {
-      document.getElementById("vaultCard").style.display = "none";
-      document.getElementById("calcCard").style.display = "flex";
-      addLog("VAULT", "Locked");
-    };
+    document.getElementById("lockVaultBtn").onclick = lockCalcVault;
 
-    // OpenAI + Call + WhatsApp
+    // Call & WhatsApp
     function triggerCall(target) {
       const digits = (target || "").replace(/[^\d+]/g, "");
       const bridge = window.Capacitor?.Plugins?.VaultApps;
       if (bridge?.dialNumber && digits) return bridge.dialNumber({ number: digits });
       if (digits) window.location.href = `tel:${digits}`;
-      else alert(`কল করার জন্য ফোন নম্বর বলো বা লেখো (${target}).`);
+      else alert(`Call korar jonno phone number dao (${target}).`);
     }
     function triggerWhatsApp(target, message) {
       const digits = (target || "").replace(/[^\d]/g, "");
+      const bridge = window.Capacitor?.Plugins?.VaultApps;
+      if (bridge?.openWhatsApp) return bridge.openWhatsApp({ number: digits, message: message || "" });
       const encoded = encodeURIComponent(message || "");
       window.open(digits ? `https://wa.me/${digits}?text=${encoded}` : `https://wa.me/?text=${encoded}`, "_blank");
+    }
+
+    // Local command fallback + OpenAI JSON router
+    function tryLocalCommand(q) {
+      const s = q.toLowerCase();
+      if (s.includes("lock vault")) { lockCalcVault(); return { say: "Vault locked.", action: "none" }; }
+      if (s.includes("open calc") || s.includes("vault")) { setTab("calc"); return { say: "Opening CalcVault.", action: "open_tab", target: "calc" }; }
+      if (s.includes("games")) { setTab("games"); return { say: "Opening 100 Games.", action: "open_tab", target: "games" }; }
+      if (s.includes("booster") || s.includes("boost")) { setTab("booster"); applyBoost("Competitive FPS"); return { say: "Competitive FPS boost applied.", action: "boost" }; }
+      if (s.includes("guard")) { setTab("guard"); return { say: "Opening Door Guard.", action: "open_tab", target: "guard" }; }
+      if (s.includes("settings")) { setTab("settings"); return { say: "Opening Settings.", action: "open_tab", target: "settings" }; }
+      const callMatch = s.match(/call\s+(\+?\d[\d\s-]{5,})/);
+      if (callMatch) { triggerCall(callMatch[1]); return { say: `Dialing ${callMatch[1]}.`, action: "call", target: callMatch[1] }; }
+      return null;
     }
 
     async function runCommand(text) {
@@ -464,10 +483,18 @@
       if (!q) return;
       addLog("CMD", q);
       const box = document.getElementById("replyBox");
-      if (!state.openaiKey) {
-        box.textContent = "Settings-এ OpenAI API key বসাও।";
+
+      const local = tryLocalCommand(q);
+      if (local && !state.openaiKey) {
+        box.textContent = local.say;
         return;
       }
+
+      if (!state.openaiKey) {
+        box.textContent = "Settings-e OpenAI API key boshao (ba local command use koro: open games, boost fps, call 017...).";
+        return;
+      }
+
       box.textContent = "Thinking...";
       try {
         const res = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -479,7 +506,7 @@
             messages: [
               {
                 role: "system",
-                content: 'Reply JSON only: {"say":"...","action":"none|open_tab|call|whatsapp","target":"...","message":"..."}. open_tab target: hud|games|booster|guard|calc|settings.'
+                content: 'Reply JSON only: {"say":"...","action":"none|open_tab|boost|lock_vault|call|whatsapp","target":"...","message":"..."}. open_tab target: hud|games|booster|guard|calc|settings.'
               },
               { role: "user", content: q }
             ]
@@ -494,6 +521,8 @@
           try { speechSynthesis.speak(new SpeechSynthesisUtterance(cmd.say)); } catch {}
         }
         if (cmd.action === "open_tab" && cmd.target) setTab(cmd.target);
+        if (cmd.action === "boost") applyBoost(cmd.target || "Competitive FPS");
+        if (cmd.action === "lock_vault") lockCalcVault();
         if (cmd.action === "call") triggerCall(cmd.target);
         if (cmd.action === "whatsapp") triggerWhatsApp(cmd.target, cmd.message);
       } catch (err) {
@@ -503,12 +532,13 @@
     }
 
     document.getElementById("sendCmdBtn").onclick = () => runCommand(document.getElementById("cmdInput").value);
+    document.querySelectorAll("[data-quick]").forEach(b => b.onclick = () => runCommand(b.dataset.quick));
 
     // Voice
     let rec = null, listening = false;
     document.getElementById("voiceBtn").onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert("এই WebView/ব্রাউজারে SpeechRecognition নেই।");
+      if (!SR) return alert("Ei WebView/browser-e SpeechRecognition nei.");
       listening = true;
       rec = new SR();
       rec.lang = "bn-BD";
